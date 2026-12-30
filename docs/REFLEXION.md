@@ -29,3 +29,10 @@
 ### 2. Bonnes pratiques Git & MLOps
 - L'URI MLflow utilise la variable d'environnement `MLFLOW_TRACKING_URI` si elle est définie, avec un repli local sur `sqlite:///mlflow.db` (exclu de Git via `.gitignore`).
 - Aucun artefact binaire volumineux ni dossier `mlruns/` ou `mlflow.db` n'est versionné dans Git.
+
+## Étape 6 — Développement de l'API FastAPI (Syrine Zmerli)
+
+### Exposition du modèle champion
+- **`api/app.py`** : API REST FastAPI exposant `GET /health` et `POST /predict` (plus `GET /` et la documentation Swagger `/docs`).
+- **Validation des entrées** : schéma Pydantic `FlightFeatures` contrôlant les bornes des variables temporelles (`MONTH`, `DAY`, `DAY_OF_WEEK`, `DEP_HOUR`, `DEP_MINUTE`, `ARR_HOUR`, `IS_WEEKEND`), la positivité de `SCHEDULED_TIME` et `DISTANCE`, ainsi que la normalisation des codes IATA (`AIRLINE`, `ORIGIN_AIRPORT`, `DESTINATION_AIRPORT`).
+- **Chargement du modèle** : lecture du pipeline complet `api/model/model.pkl` (surchargeable via la variable d'environnement `MODEL_PATH`), avec réponse HTTP 503 propre si le fichier est absent.
