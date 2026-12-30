@@ -1,6 +1,6 @@
 # Réflexions sur le projet FlightPredict
 
-## Étape 2 — Dataset, EDA et Preprocessing (Syrine Zmerli)
+## Étape 2 - Dataset, EDA et Preprocessing 
 
 ### 1. Choix du jeu de données et échantillonnage
 - **Source** : *2015 Flight Delays and Cancellations* (US Department of Transportation via Kaggle `usdot/flight-delays`).
@@ -18,3 +18,14 @@
   - Variables numériques : imputation médiane + `StandardScaler`.
   - Variables catégorielles : imputation par le mode + `OneHotEncoder(handle_unknown="ignore")`.
 - Ce pipeline pourra être directement intégré par Mariem lors de l'entraînement des modèles (étape 3) puis réutilisé dans l'API FastAPI.
+
+## Étape 4 - Suivi MLflow Tracking 
+
+### 1. Architecture du suivi des expériences
+- **`training/train_mlflow.py`** : réutilise `load_data()`, `build_models()`, `build_pipeline()` et `evaluate_model()` de `training/train_models.py` pour enregistrer manuellement chaque essai (hyperparamètres, métriques de validation, signature et modèle scikit-learn) dans l'expérience `FlightPredict-Tracking`, puis logge un run final du meilleur modèle réentraîné sur tout `Train` et évalué sur `Test`.
+- **`training/train_autolog.py`** : démontre la capture automatique avec `mlflow.sklearn.autolog()` dans l'expérience `FlightPredict-Autolog`.
+- **`training/lire_runs.py`** : interroge le tracking store via `mlflow.search_runs()` pour comparer les runs et identifier le meilleur modèle.
+
+### 2. Bonnes pratiques Git & MLOps
+- L'URI MLflow utilise la variable d'environnement `MLFLOW_TRACKING_URI` si elle est définie, avec un repli local sur `sqlite:///mlflow.db` (exclu de Git via `.gitignore`).
+- Aucun artefact binaire volumineux ni dossier `mlruns/` ou `mlflow.db` n'est versionné dans Git.
