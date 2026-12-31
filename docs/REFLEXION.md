@@ -36,3 +36,10 @@
 - **`api/app.py`** : API REST FastAPI exposant `GET /health` et `POST /predict` (plus `GET /` et la documentation Swagger `/docs`).
 - **Validation des entrées** : schéma Pydantic `FlightFeatures` contrôlant les bornes des variables temporelles (`MONTH`, `DAY`, `DAY_OF_WEEK`, `DEP_HOUR`, `DEP_MINUTE`, `ARR_HOUR`, `IS_WEEKEND`), la positivité de `SCHEDULED_TIME` et `DISTANCE`, ainsi que la normalisation des codes IATA (`AIRLINE`, `ORIGIN_AIRPORT`, `DESTINATION_AIRPORT`).
 - **Chargement du modèle** : lecture du pipeline complet `api/model/model.pkl` (surchargeable via la variable d'environnement `MODEL_PATH`), avec réponse HTTP 503 propre si le fichier est absent.
+
+## Étape 8 — Conteneurisation Docker et Docker Compose (Syrine Zmerli)
+
+### Architecture des conteneurs
+- **`.dockerignore`** : exclut `.git`, `.venv`, `mlruns/`, `mlflow.db`, les notebooks et les caches pour alléger le contexte de build tout en conservant `api/model/model.pkl`.
+- **`docker/Dockerfile`** : image Python 3.12 slim exposant le port 8000 avec `uvicorn api.app:app` et un `HEALTHCHECK` sur `/health`.
+- **`docker/docker-compose.yml`** : orchestre en une commande les services `mlflow` (port 5000, stockage persistant via le volume `mlflow_data`) et `api` (port 8000).
