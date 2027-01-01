@@ -43,3 +43,10 @@
 - **`.dockerignore`** : exclut `.git`, `.venv`, `mlruns/`, `mlflow.db`, les notebooks et les caches pour alléger le contexte de build tout en conservant `api/model/model.pkl`.
 - **`docker/Dockerfile`** : image Python 3.12 slim exposant le port 8000 avec `uvicorn api.app:app` et un `HEALTHCHECK` sur `/health`.
 - **`docker/docker-compose.yml`** : orchestre en une commande les services `mlflow` (port 5000, stockage persistant via le volume `mlflow_data`) et `api` (port 8000).
+
+## Étape 10 — Pipeline Jenkins et Webhook GitHub (Syrine Zmerli)
+
+### Équivalence avec GitHub Actions
+- **`Jenkinsfile`** : reproduit les mêmes étapes que `.github/workflows/ci.yml` (installation des dépendances, entraînement et export du modèle via `ci/entrainer_ci.py`, tests `pytest tests/ -v`, construction et validation du conteneur Docker sur `/health` et `/predict`, puis publication sur GHCR pour la branche `develop`).
+- **Déclenchement par webhook** : configuré via `triggers { githubPush() }` afin que chaque push sur GitHub déclenche automatiquement le pipeline Jenkins.
+- **Gestion des secrets** : l'authentification GHCR passe uniquement par `withCredentials` (`ghcr-credentials`), sans aucun jeton dans le dépôt.
