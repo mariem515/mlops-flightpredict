@@ -59,29 +59,33 @@ pipeline {
 
                     ${VENV_DIR}/bin/python - <<'PY'
 import json
+import os
 import subprocess
 import time
 import pandas as pd
 
+container_name = os.environ["CONTAINER_NAME"]
+
 for _ in range(30):
     check = subprocess.run(
         [
-            "docker", "exec", "${CONTAINER_NAME}", "python", "-c",
+            "docker", "exec", container_name, "python", "-c",
             "import json, urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8000/health')); assert d['model_loaded'] is True"
         ],
         capture_output=True,
+        text=True,
     )
     if check.returncode == 0:
         break
     time.sleep(2)
 else:
-    raise RuntimeError("API healthcheck failed inside Jenkins container test")
+    raise RuntimeError(f"API healthcheck failed: {check.stderr}")
 
 row = pd.read_csv("data/processed/test.csv").iloc[0]
 payload = row.drop("DELAYED").to_json()
-pred = subprocess.run(
+subprocess.run(
     [
-        "docker", "exec", "-i", "${CONTAINER_NAME}", "python", "-c",
+        "docker", "exec", "-i", container_name, "python", "-c",
         "import json, sys, urllib.request; "
         "data = sys.stdin.read().encode(); "
         "req = urllib.request.Request('http://127.0.0.1:8000/predict', data=data, headers={'Content-Type': 'application/json'}, method='POST'); "
